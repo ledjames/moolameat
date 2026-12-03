@@ -4,7 +4,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 import { loadSfConfig, toPublicConnection } from "../sf/config";
 import { SF_BLOCKERS } from "../sf/blockers";
-import { OUTBOUND_STATUS_PUSH_PATH } from "../sf/constants";
+import { INBOUND_RECEIPT_PUSH_PATH, OUTBOUND_STATUS_PUSH_PATH } from "../sf/constants";
 import { MOOLA_STORE } from "../shopify/store";
 import { runStatusQuery } from "../tracking/query-action";
 
@@ -126,8 +126,8 @@ export default function TrackingHome() {
           inbound 3.15 pushes. Admin query writes: {view.trackingWritesEnabled ? "enabled" : "off"}.
         </s-paragraph>
         <s-paragraph>
-          3.15 push path: {OUTBOUND_STATUS_PUSH_PATH}. The host is SHOPIFY_APP_URL after deploy.
-          No public hostname is configured in this app.
+          3.15 push path: {OUTBOUND_STATUS_PUSH_PATH}. 3.9 inbound receipt path: {INBOUND_RECEIPT_PUSH_PATH}.
+          Both are POST only. The inbound receiver records the receipt and does not change Shopify inventory.
         </s-paragraph>
       </s-section>
 

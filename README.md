@@ -127,6 +127,36 @@ A valid push updates tracking with `fulfillmentTrackingInfoUpdate` on a paid ord
 5. Install the app on `yhnbqk-zz.myshopify.com` so an offline session exists.
 6. Give Daniel `https://{that origin}/api/sf/outbound-status` only after the origin answers HTTPS.
 
+## 3.9 inbound receipt receiver
+
+SF Express POSTs inbound receipts to this app. The route does not use a Shopify session and does not change inventory, even though the spec says a client may increase stock from `ActualQty`.
+
+```text
+https://moola-sf-tracking.fly.dev/api/sf/inbound-status
+```
+
+That host is the Fly app already serving 3.15 at `/api/sf/outbound-status`. This commit is not deployed. GET returns 405 with `Allow: POST`.
+
+The request is `Content-Type: application/x-www-form-urlencoded` with `logistics_interface` and `data_digest`. Headers `sysSource` (`8526949142`) and `serviceCode` (`PURCHASE_ORDER_INBOUND_PUSH_SERVICE`) are required. The signed message must include Access Code and Check Word. Company code must be `8526949142` and warehouse `852DCTZ`.
+
+A recorded receipt returns:
+
+```xml
+<Response service="PURCHASE_ORDER_INBOUND_PUSH_SERVICE" lang="zh-CN">
+  <Head>OK</Head>
+  <Body>
+    <PurchaseOrderInboundResponse>
+      <Result>1</Result>
+      <Note>SUCCESS</Note>
+    </PurchaseOrderInboundResponse>
+  </Body>
+</Response>
+```
+
+JSON uses the same fields: `Head` `OK` and `PurchaseOrderInboundResponse.Result` `"1"`. A data problem, such as the wrong warehouse, is `Head` `OK` and `Result` `2`. A bad digest or Check Word is `Head` `ERR`. The stored row keeps order, receipt, SKU, and quantity fields only. Access codes and check words are not stored.
+
+Before a Fly deploy of this commit: apply the Prisma migration `20261203033000_inbound_receipt` so the `InboundReceipt` table exists, and keep the existing SF credential env vars on the host. Do not set `SF_LIVE_CALLS_ENABLED`. SQLite on Fly needs a persistent disk if receipts must survive a restart.
+
 ## Open blockers waiting on SF
 
 1. **Full production path and port.** Only the host `https://portal-gateway.sf-express.com` is confirmed. That host is for calls we make to SF, not for the push receiver.

@@ -31,10 +31,14 @@ export const PRODUCTION_GATEWAY_HOST = "https://portal-gateway.sf-express.com";
  */
 export const OUTBOUND_STATUS_PUSH_PATH = "/api/sf/outbound-status";
 
+/** Path on this app for SCC-OMS 3.9 inbound receipt pushes. */
+export const INBOUND_RECEIPT_PUSH_PATH = "/api/sf/inbound-status";
+
 export const SERVICE_CODES = {
   outboundStatusQuery: "SALE_ORDER_STATUS_QUERY_SERVICE",
   outboundStatusPush: "SALE_ORDER_STATUS_PUSH_SERVICE",
   inventoryQuery: "RT_INVENTORY_QUERY_SERVICE",
+  inboundReceiptPush: "PURCHASE_ORDER_INBOUND_PUSH_SERVICE",
 } as const;
 
 /** Spec 3.18 InventoryStatus. 10 is Good Stock. 20 is Damaged Stock. */
